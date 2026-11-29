@@ -32,6 +32,5 @@ class AuthState extends ChangeNotifier {
       _token = null;
       notifyListeners();
     }
-    
   }
 }

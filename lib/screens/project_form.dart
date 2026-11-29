@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart'; 
+import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -18,18 +18,17 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
 
   String _projectName = "";
   String _description = "";
-  String _category = "Web Development"; // default
   String _technologies = "";
   String _projectLink = "";
   String _projectImageUrl = "";
 
-  final List<String> _categories = [
-    'Web Development',
-    'Mobile Development',
-    'Machine Learning',
-    'Data Science',
-    'Other',
-  ];
+  // final List<String> _categories = [
+  //   'Web Development',
+  //   'Mobile Development',
+  //   'Machine Learning',
+  //   'Data Science',
+  //   'Other',
+  // ];
 
   bool _isSubmitting = false;
 
@@ -42,7 +41,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
         uri.host.isNotEmpty;
   }
 
-    Future<void> _submit() async {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -77,17 +76,12 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
       );
 
       // Kirim data ke Django REST Framework.
-      await context.read<ApiClient>().createProject(
-        project,
-        token: token,
-      );
+      await context.read<ApiClient>().createProject(project, token: token);
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Project berhasil ditambahkan!'),
-        ),
+        const SnackBar(content: Text('Project berhasil ditambahkan!')),
       );
 
       Navigator.pop(context);
@@ -102,9 +96,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Sesi login berakhir. Silakan login kembali.',
-            ),
+            content: Text('Sesi login berakhir. Silakan login kembali.'),
           ),
         );
 
@@ -122,11 +114,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Terjadi kesalahan: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $e')));
     } finally {
       if (mounted) {
         setState(() {
@@ -140,9 +129,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Center(
-          child: Text('Add Project Form'),
-        ),
+        title: const Center(child: Text('Add Project Form')),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
       ),

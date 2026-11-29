@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/project.dart';
-import 'package:myportofolio_mobile/screens/project_detail_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:provider/provider.dart';
@@ -72,14 +71,13 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
           if (projects.isEmpty) {
             return RefreshIndicator(
               onRefresh: _reload,
-              child: SingleChildScrollView(
+              child: const SingleChildScrollView(
                 physics: AlwaysScrollableScrollPhysics(),
-                child: Container(
-                  child: Center(
-                    child: Text('No projects found.'),
-                  ),
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Center(child: Text('No projects found.')),
                 ),
-              )
+              ),
             );
           }
 
@@ -89,7 +87,7 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
           // and navigates to ProjectDetailScreen(project: project) on tap.
 
           return RefreshIndicator(
-            onRefresh: _reload, 
+            onRefresh: _reload,
             child: ListView.builder(
               itemCount: projects.length,
               itemBuilder: (BuildContext context, int index) {
@@ -116,18 +114,15 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => ProjectListScreen(
-                          )
-                        )
+                          builder: (context) => ProjectListScreen(),
+                        ),
                       );
                     },
                   ),
                 );
-              }
-            )
+              },
+            ),
           );
-
-          return const SizedBox.shrink();
         },
       ),
     );

@@ -38,15 +38,16 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   // Fungsi reusable agar tidak menulis ulang kode showDatePicker 2 kali
   Future<void> _selectDate(TextEditingController controller) async {
     DateTime? pickedDate = await showDatePicker(
-      context: context, 
+      context: context,
       initialDate: DateTime.now(),
-      firstDate: DateTime(2007), 
+      firstDate: DateTime(2007),
       lastDate: DateTime(2045),
     );
 
     if (pickedDate != null) {
       setState(() {
-        controller.text = '${pickedDate.day}/${pickedDate.month}/${pickedDate.year}';
+        controller.text =
+            '${pickedDate.day}/${pickedDate.month}/${pickedDate.year}';
       });
     }
   }
@@ -55,11 +56,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Center(
-          child: Text(
-            'Add Experience Form',
-          ),
-        ),
+        title: const Center(child: Text('Add Experience Form')),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
       ),
@@ -133,10 +130,12 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   ),
                   initialValue: _category,
                   items: _categories
-                      .map((category) => DropdownMenuItem(
-                            value: category,
-                            child: Text(category),
-                          ))
+                      .map(
+                        (category) => DropdownMenuItem(
+                          value: category,
+                          child: Text(category),
+                        ),
+                      )
                       .toList(),
                   onChanged: (String? newValue) {
                     setState(() {
@@ -151,7 +150,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
                   controller: _startedAtController,
-                  readOnly: true,   // mencegah keyboar muncul saat di klik
+                  readOnly: true, // mencegah keyboar muncul saat di klik
                   decoration: InputDecoration(
                     hintText: "Pilih Tanggal",
                     labelText: "Started At",
@@ -160,7 +159,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       borderRadius: BorderRadius.circular(5.0),
                     ),
                   ),
-                  onTap: () => _selectDate(_startedAtController)
+                  onTap: () => _selectDate(_startedAtController),
                 ),
               ),
 
@@ -178,7 +177,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       borderRadius: BorderRadius.circular(5.0),
                     ),
                   ),
-                  onTap: () => _selectDate(_endedAtController)
+                  onTap: () => _selectDate(_endedAtController),
                 ),
               ),
 
@@ -189,8 +188,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   padding: const EdgeInsets.all(8.0),
                   child: ElevatedButton(
                     style: ButtonStyle(
-                      backgroundColor:
-                          WidgetStateProperty.all(Colors.indigo),
+                      backgroundColor: WidgetStateProperty.all(Colors.indigo),
                     ),
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
@@ -198,7 +196,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                           context: context,
                           builder: (context) {
                             return AlertDialog(
-                              title: const Text('Pengalaman berhasil ditambahkan!'),
+                              title: const Text(
+                                'Pengalaman berhasil ditambahkan!',
+                              ),
                               content: SingleChildScrollView(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,8 +206,12 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                                     Text('Nama PEngalaman: $_experienceName'),
                                     Text('Deskripsi: $_description'),
                                     Text('Kategori: $_category'),
-                                    Text('Tanggal Mulai: ${_startedAtController.text}'),
-                                    Text('Tanggal Berakhir: ${_endedAtController.text}'),
+                                    Text(
+                                      'Tanggal Mulai: ${_startedAtController.text}',
+                                    ),
+                                    Text(
+                                      'Tanggal Berakhir: ${_endedAtController.text}',
+                                    ),
                                   ],
                                 ),
                               ),

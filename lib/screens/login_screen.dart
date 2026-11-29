@@ -30,18 +30,16 @@ class _LoginScreenState extends State<LoginScreen> {
     // - On ApiException: show a SnackBar with the status code.
     // - In finally: reset _isSubmitting to false inside setState().
     try {
-    await context.read<AuthState>().login(_username, _password);
+      await context.read<AuthState>().login(_username, _password);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    Navigator.pop(context, true);
+      Navigator.pop(context, true);
     } on ApiException catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Login failed. Status code: ${e.statusCode}'),
-        ),
+        SnackBar(content: Text('Login failed. Status code: ${e.statusCode}')),
       );
     } finally {
       if (mounted) {

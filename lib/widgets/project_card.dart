@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart'; 
-import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
+import 'package:myportofolio_mobile/screens/project_detail_screen.dart';
 
 class ProjectCard extends StatelessWidget {
   final ItemHomepage item;
@@ -22,24 +22,22 @@ class ProjectCard extends StatelessWidget {
         onTap: () async {
           // Navigate ke halaman yang sesuai
           if (item.name == "Tambah Proyek") {
-
             final loggedIn = await ensureLoggedIn(context);
 
             if (!context.mounted || !loggedIn) return;
 
-            Navigator.push(context,
-            MaterialPageRoute(builder: (context) => const ProjectFormPage()));
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ProjectFormPage()),
+            );
 
             return;
-
-          } 
+          }
 
           if (item.name == "Logout") {
             if (!context.read<AuthState>().isLoggedIn) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Kamu belum login.'),
-                ),
+                const SnackBar(content: Text('Kamu belum login.')),
               );
               return;
             }
@@ -49,19 +47,14 @@ class ProjectCard extends StatelessWidget {
 
               if (!context.mounted) return;
 
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Logout berhasil.'),
-                ),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Logout berhasil.')));
             } catch (e) {
               if (!context.mounted) return;
 
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Logout error: $e'),
-                ),
-              );
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text('Logout error: $e')));
             }
 
             return;
@@ -71,9 +64,10 @@ class ProjectCard extends StatelessWidget {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text("Kamu telah menekan tombol ${item.name}!"))
+              SnackBar(
+                content: Text("Kamu telah menekan tombol ${item.name}!"),
+              ),
             );
-          
         },
         child: Container(
           padding: const EdgeInsets.all(8),
@@ -81,11 +75,7 @@ class ProjectCard extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  item.icon,
-                  color: Colors.white,
-                  size: 30.0,
-                ),
+                Icon(item.icon, color: Colors.white, size: 30.0),
                 const Padding(padding: EdgeInsets.all(3)),
                 Text(
                   item.name,

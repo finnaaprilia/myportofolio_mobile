@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myportofolio_mobile/main.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
@@ -6,9 +5,7 @@ import 'package:myportofolio_mobile/services/api_client.dart';
 void main() {
   testWidgets('MyApp displays the homepage', (WidgetTester tester) async {
     // Build the application.
-    await tester.pumpWidget(
-      MyApp(apiClient: ApiClient()),
-    );
+    await tester.pumpWidget(MyApp(apiClient: ApiClient()));
 
     await tester.pumpAndSettle();
 

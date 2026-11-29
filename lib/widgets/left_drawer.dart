@@ -18,10 +18,7 @@ class LeftDrawer extends StatelessWidget {
       child: ListView(
         children: [
           const DrawerHeader(
-
-            decoration: BoxDecoration(
-              color: Colors.indigo,
-            ),
+            decoration: BoxDecoration(color: Colors.indigo),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -36,14 +33,10 @@ class LeftDrawer extends StatelessWidget {
                 SizedBox(height: 10),
                 Text(
                   'Explore personal projects and experiences!',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Colors.white,
-                  ),
+                  style: TextStyle(fontSize: 15, color: Colors.white),
                 ),
               ],
             ),
-            
           ),
 
           // === ROUTING ===
@@ -55,9 +48,7 @@ class LeftDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => MyHomePage(),
-                ),
+                MaterialPageRoute(builder: (context) => MyHomePage()),
               );
             },
           ),
@@ -71,14 +62,14 @@ class LeftDrawer extends StatelessWidget {
 
               if (!context.mounted || !loggedIn) return;
 
-              // routing ke halaman ProjectFormPage 
+              // routing ke halaman ProjectFormPage
               Navigator.pop(context);
 
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => const ProjectFormPage(),
-                )
+                ),
               );
             },
           ),
@@ -88,19 +79,18 @@ class LeftDrawer extends StatelessWidget {
             title: const Text('Add Experience'),
             // Navigasi ke halaman tambah proyek
             onTap: () {
-
-              // routing ke halaman ExperienceFormPage 
+              // routing ke halaman ExperienceFormPage
               Navigator.pop(context);
 
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => const ExperienceFormPage(),
-                )
+                ),
               );
             },
           ),
-          
+
           const Divider(),
           // LOGIN
           if (!isLoggedIn)
@@ -112,9 +102,7 @@ class LeftDrawer extends StatelessWidget {
 
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => const LoginScreen(),
-                  ),
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
                 );
               },
             ),
@@ -133,18 +121,14 @@ class LeftDrawer extends StatelessWidget {
                   if (!context.mounted) return;
 
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Logout berhasil.'),
-                    ),
+                    const SnackBar(content: Text('Logout berhasil.')),
                   );
                 } catch (e) {
                   if (!context.mounted) return;
 
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Logout error: $e'),
-                    ),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text('Logout error: $e')));
                 }
               },
             ),
