@@ -4,7 +4,6 @@ import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:provider/provider.dart';
-import 'package:myportofolio_mobile/screens/project_detail_screen.dart';
 
 class ProjectCard extends StatelessWidget {
   final ItemHomepage item;
