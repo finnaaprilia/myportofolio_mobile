@@ -80,10 +80,21 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Project berhasil ditambahkan!')),
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Project berhasil ditambahkan!'),
+          content: Text('Nama: $_projectName'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
       );
 
+      if (!mounted) return;
       Navigator.pop(context);
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -99,7 +110,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
             content: Text('Sesi login berakhir. Silakan login kembali.'),
           ),
         );
-
+        await ensureLoggedIn(context);
         return;
       }
 

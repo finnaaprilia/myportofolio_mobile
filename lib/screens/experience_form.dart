@@ -18,19 +18,21 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
 
   String _experienceName = "";
   String _description = "";
-  String _category = "Part-Time"; // default
+  String _category = "part-time"; // default
+  String _thumbnail = "";
+  DateTime? _startedAt;
+  DateTime? _endedAt;
   final TextEditingController _startedAtController = TextEditingController();
   final TextEditingController _endedAtController = TextEditingController();
 
-  final List<String> _categories = [
-    'Internship',
-    'Research',
-    'Volunteer',
-    'Part-Time',
-    'Full-Time',
-    'Freelance',
-    'Other',
-  ];
+  final Map<String, String> _categories = {
+    'internship': 'Internship',
+    'research': 'Research',
+    'volunteer': 'Volunteer',
+    'part-time': 'Part-Time',
+    'full-time': 'Full-Time',
+    'freelance': 'Freelance',
+  };
 
   bool _isSubmitting = false;
 
@@ -73,6 +75,9 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         title: _experienceName,
         description: _description,
         category: _category,
+        thumbnail: _thumbnail,
+        startedAt: _startedAt,
+        endedAt: _endedAt,
       );
 
       // Kirim data ke Django REST Framework.
@@ -137,20 +142,25 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   }
 
   // Fungsi reusable agar tidak menulis ulang kode showDatePicker 2 kali
-  Future<void> _selectDate(TextEditingController controller) async {
-    DateTime? pickedDate = await showDatePicker(
+  Future<void> _selectDate(
+    TextEditingController controller,
+    void Function(DateTime) onPicked,
+  ) async {
+    final picked = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
       firstDate: DateTime(2007),
       lastDate: DateTime(2045),
     );
 
-    if (pickedDate != null) {
-      setState(() {
-        controller.text =
-            '${pickedDate.day}/${pickedDate.month}/${pickedDate.year}';
-      });
-    }
+    if (picked == null) return;
+
+    setState(() {
+      onPicked(DateTime.utc(picked.year, picked.month, picked.day));
+      final day = picked.day.toString().padLeft(2, '0');
+      final month = picked.month.toString().padLeft(2, '0');
+      controller.text = '$day/$month/${picked.year}';
+    });
   }
 
   @override
@@ -165,176 +175,170 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // === Experience Name ===
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: TextFormField(
-                  decoration: InputDecoration(
-                    hintText: "Nama Pengalaman",
-                    labelText: "Nama Pengalaman",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5.0),
-                    ),
-                  ),
-                  onChanged: (String? value) {
-                    setState(() {
-                      _experienceName = value!;
-                    });
-                  },
-                  validator: (String? value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Nama pengalaman tidak boleh kosong!";
-                    }
-                    return null;
-                  },
+              const Text(
+                'Experience Name',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                decoration: const InputDecoration(
+                  hintText: 'Enter project name',
+                  border: OutlineInputBorder(),
                 ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Experience name cannot be empty.';
+                  }
+                  return null;
+                },
+                onSaved: (value) {
+                  _experienceName = value!.trim();
+                },
               ),
 
-              // === Description ===
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: TextFormField(
-                  maxLines: 5,
-                  decoration: InputDecoration(
-                    hintText: "Deskripsi Pengalaman",
-                    labelText: "Deskripsi Pengalaman",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5.0),
-                    ),
-                  ),
-                  onChanged: (String? value) {
-                    setState(() {
-                      _description = value!;
-                    });
-                  },
-                  validator: (String? value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return "Deskripsi pengalaman tidak boleh kosong!";
-                    }
-                    return null;
-                  },
+              const SizedBox(height: 16),
+
+              const Text(
+                'Description',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                maxLines: 5,
+                decoration: const InputDecoration(
+                  hintText: 'Describe your experience',
+                  border: OutlineInputBorder(),
                 ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Description cannot be empty.';
+                  }
+                  return null;
+                },
+                onSaved: (value) {
+                  _description = value!.trim();
+                },
               ),
 
-              // === Category ===
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: DropdownButtonFormField<String>(
-                  decoration: InputDecoration(
-                    labelText: "Kategori Pengalaman",
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5.0),
-                    ),
-                  ),
-                  initialValue: _category,
-                  items: _categories
-                      .map(
-                        (category) => DropdownMenuItem(
-                          value: category,
-                          child: Text(category),
+              const SizedBox(height: 16),
+
+              const Text(
+                'Category',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              DropdownButtonFormField<String>(
+                decoration: const InputDecoration(border: OutlineInputBorder()),
+                initialValue: _category,
+                items: _categories.entries
+                    .map(
+                      (e) =>
+                          DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    )
+                    .toList(),
+                onChanged: (String? newValue) {
+                  if (newValue != null) {
+                    setState(() {
+                      _category = newValue;
+                    });
+                  }
+                },
+              ),
+
+              const SizedBox(height: 16),
+
+              const Text(
+                'Started At',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                controller: _startedAtController,
+                readOnly: true,
+                onTap: () =>
+                    _selectDate(_startedAtController, (d) => _startedAt = d),
+                decoration: const InputDecoration(
+                  hintText: 'Pilih Tanggal',
+                  suffixIcon: Icon(Icons.calendar_today),
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (_startedAt == null) {
+                    return 'Started At cannot be empty';
+                  }
+                  return null;
+                },
+              ),
+
+              const SizedBox(height: 16),
+
+              const Text(
+                'Ended At (Optional)',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                controller: _endedAtController,
+                readOnly: true,
+                onTap: () =>
+                    _selectDate(_endedAtController, (d) => _endedAt = d),
+                decoration: InputDecoration(
+                  hintText: 'Kosongkan jika masih berjalan',
+                  border: const OutlineInputBorder(),
+                  suffixIcon: _endedAt == null
+                      ? const Icon(Icons.calendar_today)
+                      : IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => setState(() {
+                            _endedAt = null;
+                            _endedAtController.clear();
+                          }),
                         ),
-                      )
-                      .toList(),
-                  onChanged: (String? newValue) {
-                    setState(() {
-                      _category = newValue!;
-                    });
-                  },
                 ),
+                validator: (value) {
+                  if (_endedAt != null &&
+                      _startedAt != null &&
+                      _endedAt!.isBefore(_startedAt!)) {
+                    return 'Ended At cannot be before Started At.';
+                  }
+                  return null;
+                },
               ),
 
-              // === StartedAtController ===
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: TextFormField(
-                  controller: _startedAtController,
-                  readOnly: true, // mencegah keyboar muncul saat di klik
-                  decoration: InputDecoration(
-                    hintText: "Pilih Tanggal",
-                    labelText: "Started At",
-                    suffixIcon: const Icon(Icons.calendar_today),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5.0),
-                    ),
-                  ),
-                  onTap: () => _selectDate(_startedAtController),
+              const SizedBox(height: 16),
+
+              const Text(
+                'Experience Thumbnail (Optional)',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextFormField(
+                decoration: const InputDecoration(
+                  hintText: 'https://example.com/image.png',
+                  border: OutlineInputBorder(),
                 ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return null;
+                  }
+
+                  if (!_isValidUrl(value.trim())) {
+                    return 'Please enter a valid HTTP or HTTPS URL.';
+                  }
+
+                  return null;
+                },
+                onSaved: (value) {
+                  _thumbnail = value?.trim() ?? '';
+                },
               ),
 
-              // === EndedAtController ===
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: TextFormField(
-                  controller: _endedAtController,
-                  readOnly: true,
-                  decoration: InputDecoration(
-                    hintText: "Pilih Tanggal",
-                    labelText: "Ended At",
-                    suffixIcon: const Icon(Icons.calendar_today),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5.0),
-                    ),
-                  ),
-                  onTap: () => _selectDate(_endedAtController),
-                ),
-              ),
+              const SizedBox(height: 24),
 
-              // === Tombol Simpan ===
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: ElevatedButton(
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStateProperty.all(Colors.indigo),
-                    ),
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Text(
-                                'Pengalaman berhasil ditambahkan!',
-                              ),
-                              content: SingleChildScrollView(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Nama PEngalaman: $_experienceName'),
-                                    Text('Deskripsi: $_description'),
-                                    Text('Kategori: $_category'),
-                                    Text(
-                                      'Tanggal Mulai: ${_startedAtController.text}',
-                                    ),
-                                    Text(
-                                      'Tanggal Berakhir: ${_endedAtController.text}',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  child: const Text('OK'),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    _formKey.currentState!.reset();
-                                  },
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      }
-                    },
-                    child: const Text(
-                      "Save",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
+              Center(
+                child: ElevatedButton(
+                  onPressed: _isSubmitting ? null : _submit,
+                  child: _isSubmitting
+                      ? const CircularProgressIndicator()
+                      : const Text('Save'),
                 ),
               ),
             ],

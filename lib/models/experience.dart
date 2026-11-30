@@ -31,10 +31,7 @@ class Experience {
   @JsonKey(defaultValue: '')
   final String thumbnail;
 
-  // auto_now_add di Django: diisi server, jadi tidak dikirim saat POST
-  @JsonKey(includeToJson: false)
   final DateTime? startedAt;
-
   final DateTime? endedAt;
 
   // Implement Map<String, dynamic> toJson() delegating to _$ExperienceToJson(this)
