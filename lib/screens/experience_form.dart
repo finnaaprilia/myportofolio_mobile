@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:provider/provider.dart';
 
 class ExperienceFormPage extends StatefulWidget {
   const ExperienceFormPage({super.key});
@@ -26,6 +31,101 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     'Freelance',
     'Other',
   ];
+
+  bool _isSubmitting = false;
+
+  bool _isValidUrl(String value) {
+    final uri = Uri.tryParse(value);
+
+    return uri != null &&
+        uri.hasScheme &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+  }
+
+  Future<void> _submit() async {
+    
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    _formKey.currentState!.save();
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      // Pastikan pengguna sudah login.
+      final loggedIn = await ensureLoggedIn(context);
+
+      if (!mounted || !loggedIn) return;
+
+      // Ambil token autentikasi.
+      final authState = context.read<AuthState>();
+      final token = authState.token;
+
+      if (token == null) {
+        throw Exception('Token autentikasi tidak ditemukan.');
+      }
+
+      // Buat objek Experience sesuai model.
+      final experience = Experience(
+        title: _experienceName,
+        description: _description,
+        category: _category,
+      );
+
+      // Kirim data ke Django REST Framework.
+      await context.read<ApiClient>().createExperience(experience, token: token);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Experience berhasil ditambahkan!')),
+      );
+
+      Navigator.pop(context);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+
+      if (e.statusCode == 401) {
+        // Token tidak valid atau sudah kedaluwarsa.
+        await context.read<AuthState>().logout();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi login berakhir. Silakan login kembali.'),
+          ),
+        );
+
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Gagal menambahkan pengalaman. '
+            'Status code: ${e.statusCode}',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Terjadi kesalahan: $e')));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
+  
+  }
 
   // dispose _startedAtController dan _endedAtController saat halaman ditutup
   @override

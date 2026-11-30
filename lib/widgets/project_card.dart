@@ -35,10 +35,11 @@ class ProjectCard extends StatelessWidget {
           }
 
           if (item.name == "Lihat Proyek") {
-
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const ProjectListScreen()),
+              MaterialPageRoute(
+                builder: (context) => const ProjectListScreen(),
+              ),
             );
 
             return;

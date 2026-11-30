@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:provider/provider.dart';
 
 class ExperienceCard extends StatelessWidget {
   final ItemHomepage item;
@@ -15,7 +19,56 @@ class ExperienceCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         // Aksi ketika kartu ditekan oleh pengguna.
-        onTap: () {
+        onTap: () async {
+          // Navigate ke halaman yang sesuai
+          if (item.name == "Tambah Pengalaman") {
+            final loggedIn = await ensureLoggedIn(context);
+
+            if (!context.mounted || !loggedIn) return;
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ExperienceFormPage()),
+            );
+
+            return;
+          }
+
+          if (item.name == "Lihat Pengalaman") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ExperienceListScreen()
+              )
+            );
+          }
+
+          if (item.name == "Logout") {
+            if (!context.read<AuthState>().isLoggedIn) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Kamu belum login'),)
+              );
+              return;
+            }
+
+            try {
+              await context.read<AuthState>().logout();
+
+              if (!context.mounted) return;
+
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Logout berhasil.')));
+            } catch (e) {
+              if (!context.mounted) return;
+
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text('Logout error: $e')));
+            }
+
+            return;
+          }
+
           // Menampilkan SnackBar dengan pesan interaktif.
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
@@ -24,16 +77,6 @@ class ExperienceCard extends StatelessWidget {
                 content: Text("Kamu telah menekan tombol ${item.name}!"),
               ),
             );
-
-          // Navigate ke halaman yang sesuai
-          if (item.name == "Tambah Pengalaman") {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const ExperienceFormPage(),
-              ),
-            );
-          }
         },
         child: Container(
           padding: const EdgeInsets.all(8),

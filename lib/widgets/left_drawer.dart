@@ -3,6 +3,7 @@ import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
@@ -80,7 +81,6 @@ class LeftDrawer extends StatelessWidget {
             title: const Text('Lihat Proyek'),
             // Navigasi ke halaman tambah proyek
             onTap: () async {
-
               // routing ke halaman ProjectFormPage
               Navigator.pop(context);
 
@@ -98,8 +98,12 @@ class LeftDrawer extends StatelessWidget {
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Experience'),
             // Navigasi ke halaman tambah proyek
-            onTap: () {
-              // routing ke halaman ExperienceFormPage
+            onTap: () async {
+              final loggedIn = await ensureLoggedIn(context);
+
+              if (!context.mounted || !loggedIn) return;
+
+              // routing ke halaman ProjectFormPage
               Navigator.pop(context);
 
               Navigator.push(
@@ -110,6 +114,22 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
+
+          ListTile(
+            leading: const Icon(Icons.add_circle_outline),
+            title: const Text('Lihat Pengalaman'),
+            onTap: () async {
+              Navigator.pop(context);
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ExperienceListScreen(),
+                ),
+              );
+            },
+          ),
+
 
           const Divider(),
           // LOGIN
