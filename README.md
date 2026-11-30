@@ -173,6 +173,62 @@ Tautan: https://share.google/aimode/U2duZ2Zwb1Xn9JVNF
 
 
 
+### Tugas 9
+
+
+```Pertanyaan Reflektif```
+
+
+1. Mengapa kita menggunakan @JsonSerializable(fieldRename: FieldRename.snake) dan @JsonKey(includeToJson: false) alih-alih mengirim objek Map<String, dynamic> mentah langsung dari widget? Jelaskan satu bug yang dicegah atau dapat dicegah oleh pendekatan ini pada model bagianmu.
+
+@JsonSerializable(fieldRename: FieldRename.snake) secara otomatis memetakan field camelCase pada Dart (mis. techStack) ke kunci JSON snake_case pada DRF (tech_stack). Sedangkan @JsonKey(includeToJson: false) mengecualikan id saat melakukan serialisasi body permintaan POST karena Django yang menghasilkan UUID. Keduanya digunakan karena lebih aman dan terstruktur. 
+
+Contoh bug yang dapat dicegah yaitu saat mengirim data item terbaru ke endpoint POST, field id yang bernilai null bisa ikut terserialisasi ke dalam body JSON sehingga dapat memicu error validasi backend. 
+
+final body = {
+    
+  'title': _experienceName,
+
+  'description': _description,
+
+  'category': _category,
+
+  'startedAt': _startedAt?.toString(),   // seharusnya started_at
+};
+
+Kunci startedAt tidak dikenali oleh ExperienceSerializer. DRF mengabaikan kunci yang tidak dikenal tanpa pesan error, jadi server membalas 201 Created. Akibatnya, started_at terisi default (waktu pembuatan), dan tanggal mulai yang dipilih pengguna hilang tanpa ada tanda kesalahan di aplikasi maupun server. Bug seperti ini sulit dilacak karena tidak ada crash.
+
+Dengan @JsonSerializable(fieldRename: FieldRename.snake), toJson() yang dihasilkan build_runner selalu menulis started_at dari field startedAt. Kalau nama field salah ketik, kode yang memakainya tidak bisa dikompilasi, jadi kesalahannya muncul saat pengembangan, bukan di produksi.
+
+
+2. Mengapa Future yang diteruskan ke FutureBuilder harus diinisialisasi di dalam initState() alih-alih langsung di dalam build(), dan mengapa ApiClient sebaiknya melempar ApiException daripada mengembalikan null pada respons HTTP non-2xx?
+
+Inisialisasi Future di dalam initState() (dan tidak di dalam build()) bertujuan agar Flutter tidak mengirim ulang permintaan HTTP setiap kali widget dibangun ulang.
+
+Ketika ada kegagalan, kegagalan yang dilempar oleh ApiClient tersebut dapat digunakan oleh builder di dalam widget untuk merender widget secara kondisional (misalnya widget pesan kesalahan atau notifikasi snackbar) ketika terjadi error saat pemanggilan API. Pada aplikasi versi produksi, ApiException.statusCode dipetakan ke pesan kesalahan yang ramah pengguna. Apabila menampilkan response.body mentah secara langsung dapat mengekspos halaman error HTML atau stack trace server ketika DEBUG=True di Django.
+
+
+3. Bandingkan SessionAuthentication milik Django (dari Tutorial 04/07) dengan TokenAuthentication milik DRF (dari Tutorial 10). Mengapa myportofolio_mobile menggunakan TokenAuthentication sementara SessionAuthentication tetap diaktifkan pada backend Django?
+
+TokenAuthentication menyimpan token kredensial dari sisi klien dan mengirimkannya pada tiap request API. Sedangkan SessionAuthentication menyimpan status login di server dan mengandalkan session cookie dan validasi CSRF. TokenAuthentication digunakan pada myprotofolio_mobile karena mobile app tidak memakai cookie browser dan lebih mudah diintegrasikan dengan REST API. SessionAuthentication tetap diaktifkan pada backend Django untuk menguji endpoint lewat browser dan menjaga kompatibilitas dengan fitur web Django.
+
+
+4. Jelaskan peran job build (very_good_workflows) dan build_apk dalam pipeline .github/workflows/main.yaml milikmu (termasuk pemeriksaan apa saja yang dijalankan very_good_workflows di balik layar). Mengapa berkas *.g.dart dimasukkan ke .gitignore meskipun CI membutuhkannya untuk menganalisis dan membangun aplikasi?
+
+Job build berperan dalam menjalankan build_runner, memeriksa pemformatan (dart format), menjalankan static analysis (flutter analyze), mengeksekusi pengujian beserta cakupan (coverage), dan mengecek min_coverage. Sedangkan build_apk berperan dalam mengompilasi APK Android release, dan mengunggah app-release.apk sebagai artefak yang dapat diunduh pada ringkasan eksekusi GitHub Actions.
+
+Berkas *.g.dart ditambahkan ke .gitignore agar berkas hasil generasi tidak di-commit ke Git. Sedangkan CI akan membuat berkasnya ulang secara otomatis.
+
+
+```AI Disclosure```
+
+Pengerjaan Tugas 9 dilakukan dengan bantuan ChatGPT. Lebih spesifiknya, pada bagian experience_form.dart
+
+Pengimplementasian kode agar bisa menerima input berupa tanggal, dengan variabel startedAt dan endedAt menggunakan calendar. Dimana pengguna bisa mengisi tanggal dimulai, dan tanggal berakhir yang sifatnya opsional. Apabila tanggal berakhir tidak diisi, maka Pengalaman dianggap sedang berlangsung dengan status 'Ongoing'.
+
+https://chatgpt.com/share/6b0d85b8-2028-83ec-bdee-112f8c560d80
+
+
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 A new Flutter project.
