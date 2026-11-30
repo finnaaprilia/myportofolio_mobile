@@ -130,7 +130,6 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
 
-
           const Divider(),
           // LOGIN
           if (!isLoggedIn)

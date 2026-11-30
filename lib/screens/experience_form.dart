@@ -44,7 +44,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   }
 
   Future<void> _submit() async {
-    
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -77,7 +76,10 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
       );
 
       // Kirim data ke Django REST Framework.
-      await context.read<ApiClient>().createExperience(experience, token: token);
+      await context.read<ApiClient>().createExperience(
+        experience,
+        token: token,
+      );
 
       if (!mounted) return;
 
@@ -124,7 +126,6 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         });
       }
     }
-  
   }
 
   // dispose _startedAtController dan _endedAtController saat halaman ditutup

@@ -28,7 +28,9 @@ class ExperienceCard extends StatelessWidget {
 
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const ExperienceFormPage()),
+              MaterialPageRoute(
+                builder: (context) => const ExperienceFormPage(),
+              ),
             );
 
             return;
@@ -38,16 +40,16 @@ class ExperienceCard extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const ExperienceListScreen()
-              )
+                builder: (context) => const ExperienceListScreen(),
+              ),
             );
           }
 
           if (item.name == "Logout") {
             if (!context.read<AuthState>().isLoggedIn) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Kamu belum login'),)
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Kamu belum login')));
               return;
             }
 
