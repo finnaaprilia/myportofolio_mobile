@@ -11,7 +11,7 @@ class Project {
     required this.description,
     required this.techStack,
     required this.projectUrl,
-    // TODO: Add optional parameter projectImageUrl (default '') and nullable id
+    // Add optional parameter projectImageUrl (default '') and nullable id
     this.projectImageUrl = '',
     this.id,
   });

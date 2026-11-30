@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
+import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
@@ -44,7 +45,7 @@ class LeftDrawer extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.home_outlined),
             title: const Text('Home'),
-            // Navigasi ke halaman utama portofolio
+            // Navigasi ke hal3aman utama portofolio
             onTap: () {
               Navigator.pushReplacement(
                 context,
@@ -73,6 +74,25 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
+
+          ListTile(
+            leading: const Icon(Icons.add_circle_outline),
+            title: const Text('Lihat Proyek'),
+            // Navigasi ke halaman tambah proyek
+            onTap: () async {
+
+              // routing ke halaman ProjectFormPage
+              Navigator.pop(context);
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProjectListScreen(),
+                ),
+              );
+            },
+          ),
+
           // --- EXPERIENCE ---
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
