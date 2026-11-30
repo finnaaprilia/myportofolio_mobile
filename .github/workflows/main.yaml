@@ -27,6 +27,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.9
           cache: true
 
       # Run `flutter pub get`, `dart run build_runner build --delete-conflicting-outputs`,
